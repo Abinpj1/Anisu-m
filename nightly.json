@@ -1,0 +1,11 @@
+{
+  "app": "Anisu",
+  "package": "com.ansu.anime",
+  "versionName": "1.2.5-nightly",
+  "versionCode": 2026120302,
+  "builtAt": "2026-12-03T12:21:39Z",
+  "commit": "4616ab2c51717c16ad864778f068f7d18ded4f6d",
+  "runId": "47104821494",
+  "apk": "Ansu-nightly.apk",
+  "apkDebug": "Ansu-nightly-debug.apk"
+}

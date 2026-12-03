@@ -1,0 +1,70 @@
+{
+  "type": "fix-zip",
+  "apkBuiltFromFix": true,
+  "commit": {
+    "sha": "4616ab2c51717c16ad864778f068f7d18ded4f6d",
+    "short": "4616ab2",
+    "message": "extract fix.zip and updated the app",
+    "author": {
+      "name": "github-actions[bot]",
+      "email": "41898282+github-actions[bot]@users.noreply.github.com"
+    },
+    "authoredAt": "2026-12-03T11:16:53Z",
+    "committedBy": {
+      "name": "github-actions[bot]",
+      "email": "41898282+github-actions[bot]@users.noreply.github.com"
+    },
+    "committedAt": "2026-12-03T11:16:53Z",
+    "url": "https://github.com/Abinpj1/Anisu-m/commit/4616ab2c51717c16ad864778f068f7d18ded4f6d"
+  },
+  "fixZipCommit": {
+    "sha": "5d7fa7c27473594b74173e64d5aa54c5372b98dc",
+    "short": "5d7fa7c",
+    "message": "Maygodblastyou",
+    "author": {
+      "name": "Ansuman sahu",
+      "email": "ansumansahu216@gmail.com"
+    },
+    "authoredAt": "2026-12-03T16:46:36+05:30",
+    "committedBy": {
+      "name": "GitHub",
+      "email": "noreply@github.com"
+    },
+    "committedAt": "2026-12-03T16:46:36+05:30",
+    "url": "https://github.com/Abinpj1/Anisu-m/commit/5d7fa7c27473594b74173e64d5aa54c5372b98dc"
+  },
+  "changes": {
+    "fileCount": 2,
+    "additions": 4,
+    "deletions": 4,
+    "files": [
+      {
+        "path": "app/src/main/java/com/ansu/anime/ui/components/Common.kt",
+        "status": "M",
+        "label": "modified",
+        "additions": 1,
+        "deletions": 0
+      },
+      {
+        "path": "app/src/main/java/com/ansu/anime/ui/details/SaveStatusPicker.kt",
+        "status": "M",
+        "label": "modified",
+        "additions": 3,
+        "deletions": 4
+      }
+    ]
+  },
+  "build": {
+    "runId": "47104821494",
+    "runUrl": "https://github.com/Abinpj1/Anisu-m/actions/runs/47104821494",
+    "workflow": "apk-nightly.yml",
+    "versionName": "1.2.5-nightly",
+    "versionCode": "2026120302",
+    "variant": "both",
+    "apk": [
+      "Ansu-nightly.apk",
+      "Ansu-nightly-debug.apk"
+    ],
+    "publishedAt": "2026-12-03T12:21:39Z"
+  }
+}
