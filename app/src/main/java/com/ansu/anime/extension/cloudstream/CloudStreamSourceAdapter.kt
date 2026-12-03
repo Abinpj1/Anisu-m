@@ -215,8 +215,8 @@ class CloudStreamSourceAdapter(private val api: MainAPI) : AnsuSource {
         title = name,
         posterUrl = posterUrl,
         format = when (type) {
-            TvType.Anime -> "TV"
-            TvType.AnimeMovie -> "Movie"
+            TvType.Anime, TvType.TvSeries, TvType.AsianDrama, TvType.Cartoon -> "TV"
+            TvType.AnimeMovie, TvType.Movie -> "Movie"
             TvType.OVA -> "OVA"
             else -> null
         },

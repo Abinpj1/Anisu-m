@@ -72,6 +72,10 @@ data class HomeUiState(
     val newAnime: List<WatchPick> = emptyList(),
     /** Movies that premiered recently, ordered the same way. */
     val newMovies: List<WatchPick> = emptyList(),
+    /** Trending live-action/movie catalogue supplied by TMDB when a key is configured. */
+    val tmdbMovies: List<SAnime> = emptyList(),
+    /** Trending TV catalogue supplied by TMDB when a key is configured. */
+    val tmdbTv: List<SAnime> = emptyList(),
     val error: String? = null,
 ) {
     fun feed(feed: AniListFeed): FeedState = feeds.first { it.feed == feed }
@@ -89,6 +93,8 @@ class HomeViewModel(
     private val episodeMetadataRepository: com.ansu.anime.data.repository.EpisodeMetadataRepository? = null,
     /** Tablet mode (Appearance): rows load 15 titles per page instead of 10. */
     private val tabletMode: StateFlow<Boolean> = MutableStateFlow(false),
+    private val tmdbCatalogRepository: com.ansu.anime.data.repository.TmdbCatalogRepository? = null,
+    private val tmdbApiKey: StateFlow<String>? = null,
 ) : ViewModel() {
 
     /** Titles per page for a row that has not loaded yet: 15 in Tablet mode, 10 otherwise. */
@@ -135,6 +141,16 @@ class HomeViewModel(
                 }
         }
         viewModelScope.launch { observePicks() }
+        // TMDB is an optional independent catalogue. Re-fetch when the user adds or changes their key.
+        if (tmdbCatalogRepository != null && tmdbApiKey != null) {
+            viewModelScope.launch {
+                tmdbApiKey.collectLatest {
+                    val movies = tmdbCatalogRepository.trendingMovies()
+                    val tv = tmdbCatalogRepository.trendingTv()
+                    _uiState.update { it.copy(tmdbMovies = movies, tmdbTv = tv) }
+                }
+            }
+        }
         refresh()
         // Titles are fetched in the chosen language, so a change in Settings reloads the rows.
         titleLanguage.drop(1)

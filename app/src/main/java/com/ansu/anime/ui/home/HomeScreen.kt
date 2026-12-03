@@ -54,7 +54,6 @@ import com.ansu.anime.ui.components.HeroCarousel
 import com.ansu.anime.ui.components.PagedPosterRow
 import com.ansu.anime.ui.components.posterTransitionOrigin
 import com.ansu.anime.ui.components.ShelfHeader
-import com.ansu.anime.ui.navigation.feedRoute
 import com.ansu.anime.ui.navigation.Dest
 import com.ansu.anime.ui.theme.AnsuColors
 import kotlinx.coroutines.launch
@@ -77,6 +76,8 @@ fun HomeScreen(
                     container.localListRepository,
                     container.episodeMetadataRepository,
                     container.appearancePrefs.tabletMode,
+                    container.tmdbCatalogRepository,
+                    container.tmdbPrefs.apiKey,
                 )
             }
         },
@@ -215,6 +216,35 @@ fun HomeScreen(
                     }
                 }
 
+                // TMDB is the independent live-action catalogue. Selecting an item opens the same Details/player
+                // flow, which searches every installed CloudStream and Aniyomi source by title.
+                if (state.tmdbMovies.isNotEmpty()) {
+                    item(key = "tmdb-movies-header") { ShelfHeader("Trending Movies") }
+                    item(key = "tmdb-movies-row") {
+                        PagedPosterRow(
+                            items = state.tmdbMovies,
+                            hasMore = false,
+                            isLoadingMore = false,
+                            loadFailed = false,
+                            onLoadMore = {},
+                            onClick = selectAnime,
+                        )
+                    }
+                }
+                if (state.tmdbTv.isNotEmpty()) {
+                    item(key = "tmdb-tv-header") { ShelfHeader("Trending TV Shows") }
+                    item(key = "tmdb-tv-row") {
+                        PagedPosterRow(
+                            items = state.tmdbTv,
+                            hasMore = false,
+                            isLoadingMore = false,
+                            loadFailed = false,
+                            onLoadMore = {},
+                            onClick = selectAnime,
+                        )
+                    }
+                }
+
                 // Titles AniList suggests from the shows the user watches; hidden until there is something to base them on.
                 if (state.picks.isNotEmpty()) {
                     item(key = "next-watch") {
@@ -227,7 +257,6 @@ fun HomeScreen(
                         row = state.feed(AniListFeed.TRENDING_NOW),
                         onLoadMore = { viewModel.loadMore(AniListFeed.TRENDING_NOW) },
                         onClick = selectAnime,
-                        onSeeAll = { navController.navigate(feedRoute(AniListFeed.TRENDING_NOW)) },
                     )
                 }
 
@@ -257,7 +286,6 @@ fun HomeScreen(
                         row = row,
                         onLoadMore = { viewModel.loadMore(row.feed) },
                         onClick = selectAnime,
-                        onSeeAll = { navController.navigate(feedRoute(row.feed)) },
                     )
                 }
 
@@ -347,7 +375,6 @@ private fun FeedShelf(
     row: FeedState,
     onLoadMore: () -> Unit,
     onClick: (SAnime) -> Unit,
-    onSeeAll: () -> Unit,
 ) {
     // Runs when the row first composes (i.e. scrolls into view) and again if it
     // leaves and re-enters composition after a failed first load.
@@ -356,7 +383,7 @@ private fun FeedShelf(
     if (row.hasLoaded && row.items.isEmpty()) return
 
     Column {
-        ShelfHeader(row.feed.title, onSeeAll = onSeeAll)
+        ShelfHeader(row.feed.title)
         if (row.items.isEmpty()) {
             if (row.loadFailed) {
                 com.ansu.anime.ui.components.ErrorGlassCard(

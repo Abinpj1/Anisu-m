@@ -83,6 +83,7 @@ class AppContainer(context: Context) {
 
     val aniListAuthManager: AniListAuthManager = AniListAuthManager(appContext)
     val appearancePrefs: AppearancePrefs = AppearancePrefs(appContext)
+    val tmdbPrefs: com.ansu.anime.data.prefs.TmdbPrefs = com.ansu.anime.data.prefs.TmdbPrefs(appContext)
     val welcomePrefs: com.ansu.anime.data.prefs.WelcomePrefs = com.ansu.anime.data.prefs.WelcomePrefs(appContext)
     val playerPrefs: com.ansu.anime.data.prefs.PlayerPrefs = com.ansu.anime.data.prefs.PlayerPrefs(appContext)
     val searchHistory: com.ansu.anime.data.prefs.SearchHistoryPrefs = com.ansu.anime.data.prefs.SearchHistoryPrefs(appContext)
@@ -118,13 +119,17 @@ class AppContainer(context: Context) {
         appContext.getSharedPreferences("last_played_source", android.content.Context.MODE_PRIVATE),
     )
 
-    val catalogRepository: CatalogRepository = CatalogRepository(extensionManager, aniListRepository)
+    val tmdbCatalogRepository: com.ansu.anime.data.repository.TmdbCatalogRepository =
+        com.ansu.anime.data.repository.TmdbCatalogRepository(okHttpClient, tmdbPrefs)
+    val catalogRepository: CatalogRepository = CatalogRepository(extensionManager, aniListRepository, tmdbCatalogRepository)
 
     /** One ani.zip client shared by the artwork and the episode details, so a title is asked about once. */
     val aniZipSource: com.ansu.anime.data.repository.AniZipSource = com.ansu.anime.data.repository.AniZipSource(okHttpClient)
     val episodeMetadataRepository: EpisodeMetadataRepository = EpisodeMetadataRepository(okHttpClient, aniListRepository, apiErrorHandler, aniZipSource)
 
-    val artworkRepository: ArtworkRepository = ArtworkRepository(okHttpClient, apiErrorHandler, com.ansu.anime.BuildConfig.TMDB_API_KEY, appContext.filesDir, aniZipSource)
+    val artworkRepository: ArtworkRepository = ArtworkRepository(okHttpClient, apiErrorHandler, tmdbPrefs.apiKey.value.ifBlank { com.ansu.anime.BuildConfig.TMDB_API_KEY }, appContext.filesDir, aniZipSource).also { repository ->
+        backgroundScope.launch { tmdbPrefs.apiKey.collect { key -> repository.setTmdbApiKey(key.ifBlank { com.ansu.anime.BuildConfig.TMDB_API_KEY }) } }
+    }
 
     val selectionHolder: SelectionHolder = SelectionHolder()
 

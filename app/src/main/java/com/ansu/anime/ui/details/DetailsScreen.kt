@@ -1107,7 +1107,7 @@ private fun formatClock(totalSeconds: Long): String {
 private fun trimToAniListCount(episodes: List<SEpisode>, total: Int?, format: String?): List<SEpisode> {
     val limit = when {
         total != null && total > 0 -> total
-        format == "MOVIE" -> 1
+        format.equals("MOVIE", ignoreCase = true) -> 1
         else -> return episodes
     }
     val trimmed = episodes.filter { it.episodeNumber <= limit }

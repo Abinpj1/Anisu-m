@@ -105,7 +105,9 @@ internal class CloudStreamExtensionLoader(private val context: Context) {
             val adult = apis.any { TvType.NSFW in it.supportedTypes || ContentFilter.isAdultName(it.name) } ||
                 ContentFilter.isAdultName(manifest.name)
 
-            val sources = apis.filter { api -> api.supportedTypes.any { it in ANIME_TYPES } }
+            // Keep anime providers, and also load movie / live-action TV providers. Anisu's adapter
+            // already translates MovieLoadResponse and TvSeriesLoadResponse into playable entries.
+            val sources = apis.filter { api -> api.supportedTypes.any { it in SUPPORTED_TYPES } }
                 .map { CloudStreamSourceAdapter(it) }
             InstalledExtension(
                 packageName = manifest.packageName,
@@ -113,7 +115,7 @@ internal class CloudStreamExtensionLoader(private val context: Context) {
                 versionName = manifest.version.toString(),
                 sources = sources,
                 isNsfw = adult,
-                loadError = if (sources.isEmpty()) "None of this plugin's providers serve anime" else null,
+                loadError = if (sources.isEmpty()) "None of this plugin's providers serve supported video content" else null,
                 versionCode = manifest.version.toLong(),
                 isCloudStreamFormat = true,
             )
@@ -135,7 +137,7 @@ internal class CloudStreamExtensionLoader(private val context: Context) {
     companion object {
         const val PACKAGE_PREFIX = "cs3."
 
-        /** Provider types Anisu serves; CloudStream plugins also carry movies, series, torrents... which are left out. */
-        val ANIME_TYPES = setOf(TvType.Anime, TvType.AnimeMovie, TvType.OVA)
+        /** Provider types Anisu can route through its shared video player. */
+        val SUPPORTED_TYPES = setOf(TvType.Anime, TvType.AnimeMovie, TvType.OVA, TvType.Movie, TvType.TvSeries, TvType.AsianDrama, TvType.Cartoon)
     }
 }

@@ -28,6 +28,7 @@ import kotlinx.coroutines.coroutineScope
 class CatalogRepository(
     private val extensionManager: ExtensionManager,
     private val aniList: AniListRepository,
+    private val tmdb: TmdbCatalogRepository? = null,
 ) {
     suspend fun buildHomeShelves(): List<Shelf> = coroutineScope {
         val extensionShelves = async { buildExtensionShelves() }
@@ -57,8 +58,8 @@ class CatalogRepository(
     }
 
     /**
-     * Searches AniList only. Installed extensions are not searched: every result is an AniList title, and its
-     * streams are gathered from the installed sources when it is opened.
+     * Searches AniList and, when configured, TMDB's movie/TV catalogue. Playback is still resolved by the
+     * installed extensions when a result is opened.
      * [query] may be empty when [filters] alone drive the search (browse by genre, format, ...).
      * Returns null when nothing could be loaded because the request failed.
      */
@@ -70,7 +71,11 @@ class CatalogRepository(
         val aniListPage = aniList.searchPage(query, filters, page)
         val sourceId = defaultSource()?.id ?: 1L
         val items = aniListPage?.media.orEmpty().map { it.toSAnime(sourceId = sourceId) }
-        if (aniListPage == null) return null
+        // Search the independent TMDB movie/TV catalogue alongside AniList on an unfiltered first-page search.
+        val tmdbItems = if (page == 1 && query.isNotBlank() && !filters.isActive) {
+            runCatching { tmdb?.search(query).orEmpty() }.getOrDefault(emptyList())
+        } else emptyList()
+        if (aniListPage == null) return tmdbItems.takeIf { it.isNotEmpty() }?.let { SearchPage(it, false) }
         // AniList matches spelled-out words, so a typo ("narto", "shingeki no kyojn") finds nothing, or only loose
         // matches. When the first page has no close title, the query is retried in shorter forms and every
         // candidate is ranked by how close it is to what was typed.
@@ -78,10 +83,11 @@ class CatalogRepository(
             val fuzzy = fuzzyCandidates(query, filters, sourceId)
             if (fuzzy.isNotEmpty()) {
                 val ids = fuzzy.map { it.id }.toSet()
-                return SearchPage(fuzzy + items.filterNot { it.id in ids }, aniListPage.hasNextPage)
+                val merged = (fuzzy + items.filterNot { it.id in ids } + tmdbItems).distinctBy { it.id }
+                return SearchPage(merged, aniListPage.hasNextPage)
             }
         }
-        return SearchPage(items, aniListPage.hasNextPage)
+        return SearchPage((items + tmdbItems).distinctBy { it.id }, aniListPage.hasNextPage)
     }
 
     /**
